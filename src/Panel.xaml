@@ -37,10 +37,7 @@
     <Grid.RowDefinitions><RowDefinition Height="68"/><RowDefinition Height="*"/></Grid.RowDefinitions>
     <Grid Name="TitleBar" Background="Transparent" Margin="4,0">
      <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="22,0">
-      <Border Name="Logo" Width="34" Height="34" CornerRadius="11">
-       <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="{DynamicResource P21C386}" Offset="0"/><GradientStop Color="{DynamicResource P008862}" Offset="1"/></LinearGradientBrush></Border.Background>
-       <Canvas Width="24" Height="24"><Path Fill="White" Data="M12,2 C5,2 1,6.8 1,12 Q1,17 5.6,19 L5,22.6 10,20.8 C18,22 23,17 23,11.4 C23,6 18,2 12,2 Z"/><Path Stroke="{DynamicResource P00A36D}" StrokeThickness="2.4" Data="M7.2,11.7 L10.7,15.1 17,8.6"/></Canvas>
-      </Border>
+      <Image Name="Logo" Width="42" Height="42" RenderOptions.BitmapScalingMode="HighQuality"/>
       <TextBlock FontSize="18" FontWeight="Bold" Margin="11,0" VerticalAlignment="Center">微信静默登录助手</TextBlock>
      </StackPanel>
      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0">
@@ -103,7 +100,7 @@
       </Canvas>
       <Canvas Name="Night" Width="736" Height="211" Background="#0A1734" ClipToBounds="True" IsHitTestVisible="False">
        <Image Name="Artwork" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"/>
-       <Rectangle Width="736" Height="211">
+       <Rectangle Name="NightShade" Width="736" Height="211">
         <Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
          <GradientStop Color="#D2091833" Offset="0"/><GradientStop Color="#B2091833" Offset="0.43"/>
          <GradientStop Color="#00091833" Offset="0.68"/>
@@ -183,31 +180,43 @@
         <Button Name="Done" HorizontalAlignment="Right" Foreground="{DynamicResource P087955}" Background="{DynamicResource PEBF7F1}" Padding="20,7">完成</Button>
        </Grid>
        <TextBlock Margin="0,7,0,19" FontSize="13" Foreground="{DynamicResource P637973}">选择后自动保存。更换外观不会改变微信的登录设置。</TextBlock>
-       <UniformGrid Columns="3" Height="89">
-        <Button Name="ChooseNight" Margin="0,0,7,0" BorderBrush="{DynamicResource PCDDFD9}" Background="{DynamicResource PFAFDFC}" Padding="6">
-         <StackPanel Orientation="Horizontal">
-          <Border Width="52" Height="57" CornerRadius="7"><Border.Background><ImageBrush x:Name="Thumb" Stretch="UniformToFill" AlignmentX="Right"/></Border.Background></Border>
-          <StackPanel Margin="13,0,0,0" VerticalAlignment="Center"><TextBlock FontWeight="Bold">窗边月色</TextBlock><TextBlock FontSize="12" Margin="0,6,0,0" Foreground="{DynamicResource P637973}">深蓝 · 夜景</TextBlock></StackPanel>
+       <UniformGrid Columns="5" Height="97" Margin="-4,0">
+        <Button Name="ChooseSummer" Margin="4,0" BorderBrush="{DynamicResource PCDDFD9}" Background="{DynamicResource PFAFDFC}" Padding="4">
+         <StackPanel>
+          <Image Name="SummerAvatar" Width="48" Height="48" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <TextBlock Margin="0,6,0,0" HorizontalAlignment="Center" FontWeight="Bold">海风来信</TextBlock>
          </StackPanel>
         </Button>
-        <Button Name="ChooseMint" Margin="7,0" BorderBrush="{DynamicResource PCDDFD9}" Background="{DynamicResource PFAFDFC}" Padding="6">
-         <StackPanel Orientation="Horizontal">
-          <Border Width="52" Height="57" Background="#ABF1CF" CornerRadius="7">
+        <Button Name="ChooseRecall" Margin="4,0" BorderBrush="{DynamicResource PCDDFD9}" Background="{DynamicResource PFAFDFC}" Padding="4" ToolTip="洛天依 · 再声 Recall">
+         <StackPanel>
+          <Image Name="RecallAvatar" Width="48" Height="48" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <TextBlock Margin="0,6,0,0" HorizontalAlignment="Center" FontWeight="Bold">洛天依 · 再声</TextBlock>
+         </StackPanel>
+        </Button>
+        <Button Name="ChooseNight" Margin="4,0" BorderBrush="{DynamicResource PCDDFD9}" Background="{DynamicResource PFAFDFC}" Padding="6">
+         <StackPanel>
+          <Border Width="48" Height="48" CornerRadius="12"><Border.Background><ImageBrush x:Name="Thumb" Stretch="UniformToFill" AlignmentX="Right"/></Border.Background></Border>
+          <TextBlock Margin="0,6,0,0" HorizontalAlignment="Center" FontWeight="Bold">窗边月色</TextBlock>
+         </StackPanel>
+        </Button>
+        <Button Name="ChooseMint" Margin="4,0" BorderBrush="{DynamicResource PCDDFD9}" Background="{DynamicResource PFAFDFC}" Padding="6">
+         <StackPanel>
+          <Border Width="48" Height="48" Background="#ABF1CF" CornerRadius="12">
            <Canvas Width="46" Height="44"><Path Fill="#0DA570" Data="M23,9 Q23,0 35,1 Q33,9 23,9 M23,9 Q22,1 14,2 Q15,9 23,9"/>
             <Rectangle Width="44" Height="31" Canvas.Left="1" Canvas.Top="9" Fill="White" RadiusX="14" RadiusY="14"/>
             <Rectangle Width="36" Height="21" Canvas.Left="5" Canvas.Top="14" Fill="#163F39" RadiusX="10" RadiusY="10"/>
             <Path Stroke="#84FBCF" StrokeThickness="2" Data="M13,24 Q16,19 19,24 M27,24 Q30,19 33,24 M21,28 Q23,30 25,28"/>
            </Canvas>
           </Border>
-          <StackPanel Margin="13,0,0,0" VerticalAlignment="Center"><TextBlock FontWeight="Bold">薄荷绿</TextBlock><TextBlock FontSize="12" Margin="0,6,0,0" Foreground="{DynamicResource P637973}">浅色 · 机器人</TextBlock></StackPanel>
+          <TextBlock Margin="0,6,0,0" HorizontalAlignment="Center" FontWeight="Bold">薄荷绿</TextBlock>
          </StackPanel>
         </Button>
-        <Button Name="ChooseFile" Margin="7,0,0,0" BorderBrush="{DynamicResource PCDDFD9}" Background="{DynamicResource PFAFDFC}" Padding="6">
-         <StackPanel Orientation="Horizontal">
-          <Border Width="52" Height="57" Background="{DynamicResource PEAF2FF}" CornerRadius="7">
+        <Button Name="ChooseFile" Margin="4,0" BorderBrush="{DynamicResource PCDDFD9}" Background="{DynamicResource PFAFDFC}" Padding="6">
+         <StackPanel>
+          <Border Width="48" Height="48" Background="{DynamicResource PEAF2FF}" CornerRadius="12">
            <Path Stroke="{DynamicResource P427CDA}" StrokeThickness="2" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M0,11 H22 M11,0 V22"/>
           </Border>
-          <StackPanel Margin="13,0,0,0" VerticalAlignment="Center"><TextBlock FontWeight="Bold">选择本地图</TextBlock><TextBlock FontSize="12" Margin="0,6,0,0" Foreground="{DynamicResource P637973}">PNG / JPG / GIF</TextBlock></StackPanel>
+          <TextBlock Margin="0,6,0,0" HorizontalAlignment="Center" FontWeight="Bold">本地图片</TextBlock>
          </StackPanel>
         </Button>
        </UniformGrid>
@@ -235,7 +244,7 @@
          </Slider.Template>
         </Slider>
        </Grid>
-       <TextBlock Margin="0,16,0,0" FontSize="12" Foreground="{DynamicResource P637973}">本地图只记录文件位置，动图只显示首帧。原文件移走后自动恢复「窗边月色」。</TextBlock>
+       <TextBlock Margin="0,16,0,0" FontSize="12" Foreground="{DynamicResource P637973}">本地图片只记录文件位置，动图只显示首帧。原文件移走后恢复本版本默认主题。</TextBlock>
       </StackPanel>
      </Border>
      <Border Name="Full" Grid.RowSpan="5" Style="{StaticResource Card}" Visibility="Collapsed" Padding="20">

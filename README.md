@@ -8,11 +8,25 @@
 
 ## 面板外观
 
-在「换肤」中切换深色的「窗边月色」与浅色的「薄荷绿」，也可以选择自己的静态图片，拖动滑块调整取景。外观选择保存在 EXE 同目录的 `appearance.local`，不进入 Git 或发布包。程序无需安装 Wallpaper Engine，静默登录进程不会加载主题图。
+标准版默认使用「海风来信」，洛天依版默认使用「洛天依 · 再声 Recall」。两个版本均可在「换肤」中选择这两款主题、「窗边月色」「薄荷绿」或本地图片。切换洛天依主题时，面板头像和窗口图标也会更新。文件管理器里的 EXE 图标由版本决定。
+
+选择保存在 EXE 同目录的 `appearance.local`，优先于版本默认值，不进入 Git 或发布包。两个版本应分别解压，任选一个启用自启动。静默登录进程不会加载主题图。
+
+### 素材说明
+
+- 「海风来信」横幅由图像生成工具根据文字描述生成，Q 版图标仅参考该横幅生成。生成记录见 [Summer.prompt.txt](design/Summer.prompt.txt)。
+- 「洛天依 · 再声 Recall」使用《再声 Recall》横版主视觉（`src/Recall.jpg`），Q 版图标（`src/Recall.ico`）由 AI 参考同系列插画生成。角色和原画权益归相应权利人所有。本项目未核实这些素材的再分发授权。
+- [随附的 MIT 许可](release/LICENSE-WeChatAutoLogin.txt)涉及来自 WeChatAutoLogin 的登录按钮样本，不涵盖洛天依角色、插画及其衍生图标。两个版本均内嵌上述主题素材。
 
 ## 构建与测试
 
-在此目录的 PowerShell 运行 `.\build.ps1 -Test`，用系统 .NET Framework 4.x 的 csc.exe 生成 release\WeChatQuietLogin.exe 和 tests\Tests.exe。省略 -Test 可仅构建交付程序。加 -Package 生成程序包和源码包，均排除运行日志。无需 NuGet、Python 或外部网络服务。
+在项目目录中使用 PowerShell 运行 `.\build.ps1 -Test -Package`。脚本使用系统 .NET Framework 4.x 的 csc.exe，分别在 `obj/Standard` 和 `obj/Tianyi` 运行测试并生成以下压缩包。无需 NuGet、Python 或外部网络服务。
+
+- `WeChatQuietLogin.zip` 为标准版。
+- `WeChatQuietLogin-Tianyi.zip` 为洛天依版，使用专属 EXE 图标。
+- `WeChatQuietLogin-source.zip` 包含两个版本共用的源码与构建素材。
+
+只运行 `.\build.ps1` 会生成标准版 `release/WeChatQuietLogin.exe`。所有压缩包均排除运行日志与个人外观设置。
 
 测试使用独立的编译符号 TEST，将启停逻辑重定向到临时目录和随机的 HKCU\Software\QuietLoginTest-* 子项，测试后清理。只向测试进程自己的模拟窗口发送点击。需要交互式 Windows 桌面。Windows 自启动项、真实账号点击和需要手机确认的流程没有在测试中执行。
 

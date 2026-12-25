@@ -152,6 +152,16 @@ internal static class Tests {
             var button=new Func<string,System.Windows.Controls.Button>(name=>ui.Get<System.Windows.Controls.Button>(name));
             Action<string> click=name=>button(name).RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
             Check(button("Test").IsEnabled && button("Login").IsEnabled,"panel actions");
+#if TIANYI
+            const string defaultName="洛天依";
+            const string defaultAvatar="RecallAvatar";
+#else
+            const string defaultName="海风来信";
+            const string defaultAvatar="SummerAvatar";
+#endif
+            Check(ui.Get<System.Windows.Controls.TextBlock>("ThemeStatus").Text.Contains(defaultName),"edition default");
+            Check(ui.Window.Icon!=null && ui.Window.Icon==ui.Get<System.Windows.Controls.Image>("Logo").Source,"app and panel share avatar");
+            Check(ui.Get<System.Windows.Controls.Image>(defaultAvatar).Source==ui.Window.Icon,"skin preview avatar");
             Check(App.StartupState()==App.State.Off && App.InstallState()==App.State.Off,"portable state");
             App.Install();
             Check(App.InstallState()==App.State.On && File.Exists(App.Shortcut),"shortcut and uninstall entry");
@@ -196,12 +206,28 @@ internal static class Tests {
             var themeEncoder=new System.Windows.Media.Imaging.PngBitmapEncoder();
             themeEncoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(theme));
             using(var stream=File.Create(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"ThemePreview.png"))) themeEncoder.Save(stream);
+            click("ChooseSummer");
+            var summerIcon=ui.Window.Icon;
+            var summerArt=ui.Get<System.Windows.Controls.Image>("Artwork").Source;
+            click("ChooseRecall");
+            Check(ui.Window.Icon!=summerIcon && ui.Get<System.Windows.Controls.Image>("RecallAvatar").Source==ui.Window.Icon,"Recall avatar");
+            Check(ui.Get<System.Windows.Controls.Image>("Artwork").Source!=summerArt,"Recall banner");
+            Check(ui.Get<System.Windows.Controls.Image>("Logo").Source==ui.Window.Icon,"Recall panel icon");
+            ui.Get<System.Windows.Controls.Slider>("Position").Value=37;
+            ui=new Dashboard();
+            Check(ui.Get<System.Windows.Controls.TextBlock>("ThemeStatus").Text.Contains("洛天依") &&
+                ui.Get<System.Windows.Controls.Slider>("Position").Value==37,"persist Recall theme and framing");
             click("ChooseMint");
+            Check(ui.Get<System.Windows.Controls.Image>("SummerAvatar").Source==ui.Window.Icon,"restore standard avatar");
             Check(ui.Get<System.Windows.Controls.Canvas>("Mint").Visibility==System.Windows.Visibility.Visible,"mint theme");
             ui=new Dashboard();
             Check(ui.Get<System.Windows.Controls.Canvas>("Night").Visibility==System.Windows.Visibility.Collapsed,"persist theme");
             click("ChooseNight");
             Check(ui.Get<System.Windows.Controls.Canvas>("Night").Visibility==System.Windows.Visibility.Visible,"restore night theme");
+            Check(ui.Get<System.Windows.Controls.TextBlock>("ThemeStatus").Text.Contains("窗边月色"),"original night theme");
+            click("ChooseSummer");
+            ui=new Dashboard();
+            Check(ui.Get<System.Windows.Controls.TextBlock>("ThemeStatus").Text.Contains("海风来信"),"persist Summer");
             string custom=Path.Combine(App.Home,"wallpaper.png");
             using(var stream=typeof(Tests).Assembly.GetManifestResourceStream("Night.png"))
             using(var file=File.Create(custom)) stream.CopyTo(file);
@@ -212,7 +238,7 @@ internal static class Tests {
                 ui.Get<System.Windows.Controls.Slider>("Position").Value==60,"remember custom image and framing");
             File.Delete(custom);
             ui=new Dashboard();
-            Check(ui.Get<System.Windows.Controls.TextBlock>("ThemeStatus").Text.Contains("窗边月色"),"missing image fallback");
+            Check(ui.Get<System.Windows.Controls.TextBlock>("ThemeStatus").Text.Contains(defaultName),"missing image fallback");
             File.Delete(Path.Combine(App.Home,"appearance.local"));
         } finally {
             Microsoft.Win32.Registry.CurrentUser.DeleteSubKey(App.Registration,false);

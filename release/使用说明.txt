@@ -12,9 +12,10 @@
 8. 仍可使用 01 至 04 脚本单独启用、停用、只检测或查看日志。原版 WeChatAutoLogin 的自启动需自行关闭，避免重复操作。
 
 更换外观
-• 点「换肤」切换「窗边月色」和「薄荷绿」，也可以选择本机 PNG、JPG 或 GIF 图片，拖动滑块调整取景。
+• 标准版默认使用「海风来信」，洛天依版默认使用「洛天依 · 再声 Recall」。请分别解压，任选一个版本启用自启动。
+• 点「换肤」可在两款主题、「窗边月色」「薄荷绿」和本机图片之间切换。选中洛天依会切换横幅、面板头像和窗口图标。EXE 文件图标由版本决定。
 • GIF 只显示第一帧。若使用 Wallpaper Engine，可在壁纸文件夹里选 preview.jpg 或 preview.gif。小尺寸预览图可能模糊。
-• 选择自动保存在 EXE 旁的 appearance.local，本地图片只记录路径。文件缺失时显示内置夜景。删除此设置文件即可重置。
+• 选择自动保存在 EXE 旁的 appearance.local，本地图片只记录路径。文件缺失时显示本版本默认主题。删除此设置文件即可重置。
 • 主题只影响手动打开的面板。软件不需要 Steam 或 Wallpaper Engine，也不会改动原图。
 
 运行方式
@@ -59,6 +60,7 @@
 先运行 03 检测，查看日志中的识别方式或失败原因。无法读取的图像会被忽略。
 
 来源
+两个版本均内嵌洛天依《再声 Recall》横版主视觉和参考同系列插画生成的 Q 版图标。角色与原画权益归相应权利人所有，未核实再分发授权。下述 MIT 许可不涵盖这些主题素材。
 本工具以 C# 编写，内嵌按钮样本来自 DanielToyama/WeChatAutoLogin 的 greenButton.jpg（实际为 PNG）。
 https://github.com/DanielToyama/WeChatAutoLogin/tree/280e48dbbaa57d0e0571b533d024119e31e6a1e3
 授权见 LICENSE-WeChatAutoLogin.txt。

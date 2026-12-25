@@ -8,58 +8,62 @@ using System.Windows.Media.Imaging;
 namespace QuietLogin {
 internal sealed partial class Dashboard {
     static readonly string ThemeFile=Path.Combine(App.Home,"appearance.local");
+    // Summer and Recall share the light blue palette.
     static readonly string[] Palette={
-        "224139:CEE1FF",
-        "396258:D7F3FF",
-        "415957:ADC2DC",
-        "637973:A3BAD6",
-        "758982:97B1CE",
-        "11004030:22A0CCFF",
-        "192E2C:EAF3FF",
-        "338A70:8ACFFF",
-        "E0E9E6:2B415E",
-        "C7E4D9:668BBD",
-        "11694A:F1F7FF",
-        "F5F8F7:0C172B",
-        "D8E4E0:2C4362",
-        "526C65:B4CAE4",
-        "D3DFDB:354965",
-        "3D514D:BFD5F1",
-        "0F4135:FFFFFF",
-        "CCFFFFFF:80203453",
-        "41685E:D4E5FA",
-        "009C68:0869CC",
-        "10664B:E5F1FF",
-        "E4F8EF:163D47",
-        "00986A:62E4C3",
-        "EAF2FF:213960",
-        "427CDA:92BBFF",
-        "20654E:D7E9FF",
-        "FAFDFC:223B5B",
-        "CDDFD9:3B5877",
-        "13966B:74CFE7",
-        "008459:78CBFF",
-        "EEF2F1:2B405A",
-        "EBF7F1:253F5C",
-        "087955:80CFFF",
-        "607C72:9AB9DA",
-        "F3F8F6:0D1B31",
-        "C7D4D1:4D637E",
-        "37534B:D3E2F5",
-        "506B62:ADC9E4",
-        "758B84:98B2CC",
-        "42B791:5DDAB6",
-        "00A36A:04A884",
-        "869A96:A3B5CC",
-        "00AF73:58E5AC",
-        "ECA243:FFBE73",
-        "21C386:4CA8FF",
-        "008862:1863D2",
-        "00A36D:1D72D4",
-        "1A1EAD75:345F98D6"
+        "224139:CEE1FF:233559",
+        "396258:D7F3FF:304C82",
+        "415957:ADC2DC:46587B",
+        "637973:A3BAD6:667699",
+        "758982:97B1CE:7184A6",
+        "11004030:22A0CCFF:155C7CDD",
+        "192E2C:EAF3FF:172B53",
+        "338A70:8ACFFF:587DDC",
+        "E0E9E6:2B415E:DCE5F7",
+        "C7E4D9:668BBD:B8CAF1",
+        "11694A:F1F7FF:294FAD",
+        "F5F8F7:0C172B:F3F6FF",
+        "D8E4E0:2C4362:D6E1F6",
+        "526C65:B4CAE4:556992",
+        "D3DFDB:354965:D1DBF1",
+        "3D514D:BFD5F1:43577D",
+        "0F4135:FFFFFF:172D62",
+        "CCFFFFFF:80203453:E6FFFFFF",
+        "41685E:D4E5FA:3E5584",
+        "009C68:0869CC:3B5DCD",
+        "10664B:E5F1FF:3256B4",
+        "E4F8EF:163D47:E9EFFF",
+        "00986A:62E4C3:4968CE",
+        "EAF2FF:213960:E0F6FF",
+        "427CDA:92BBFF:1584BC",
+        "20654E:D7E9FF:3153AC",
+        "FAFDFC:223B5B:F8FAFF",
+        "CDDFD9:3B5877:C9D7F4",
+        "13966B:74CFE7:4568CC",
+        "008459:78CBFF:355CCF",
+        "EEF2F1:2B405A:E9EEFB",
+        "EBF7F1:253F5C:EBF0FF",
+        "087955:80CFFF:375FC0",
+        "607C72:9AB9DA:5F7098",
+        "F3F8F6:0D1B31:F2F6FF",
+        "C7D4D1:4D637E:C4D0E8",
+        "37534B:D3E2F5:334B74",
+        "506B62:ADC9E4:50668D",
+        "758B84:98B2CC:60749F",
+        "42B791:5DDAB6:5C8AE2",
+        "00A36A:04A884:446CDC",
+        "869A96:A3B5CC:8D9FBB",
+        "00AF73:58E5AC:13B894",
+        "ECA243:FFBE73:DC8D37",
+        "1A1EAD75:345F98D6:40457CD1"
     };
     string selection;
-    BitmapImage moon;
+    BitmapImage moon,summer,recall;
+    const int LightFocus=3;
+#if TIANYI
+    const string DefaultTheme="recall";
+#else
+    const string DefaultTheme="summer";
+#endif
     bool changing;
 
     static SolidColorBrush Paint(string hex) {
@@ -90,10 +94,24 @@ internal sealed partial class Dashboard {
         }
         using(var s=File.OpenRead(path)) return Decode(s);
     }
+    static BitmapFrame Avatar(string resource) {
+        using(var stream=typeof(Dashboard).Assembly.GetManifestResourceStream(resource)) {
+            var frames=new IconBitmapDecoder(stream,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad).Frames;
+            return frames[frames.Count-1];
+        }
+    }
     void InitTheme() {
         using(var stream=typeof(Dashboard).Assembly.GetManifestResourceStream("Night.png"))
             moon=Decode(stream);
+        using(var stream=typeof(Dashboard).Assembly.GetManifestResourceStream("Summer.png"))
+            summer=Decode(stream);
+        using(var stream=typeof(Dashboard).Assembly.GetManifestResourceStream("Recall.jpg"))
+            recall=Decode(stream);
+        Get<Image>("SummerAvatar").Source=Avatar("Logo.ico");
+        Get<Image>("RecallAvatar").Source=Avatar("Recall.ico");
         Get<ImageBrush>("Thumb").ImageSource=moon;
+        Bind("ChooseSummer",()=>Apply("summer",LightFocus,true));
+        Bind("ChooseRecall",()=>Apply("recall",LightFocus,true));
         Bind("Themes",delegate {
             var pane=Get<Border>("ThemePane");
             Get<Border>("Full").Visibility=Visibility.Collapsed;
@@ -122,13 +140,14 @@ internal sealed partial class Dashboard {
                     return;
                 }
             }
-        } catch(Exception) { App.Log("无法加载本地外观，已恢复窗边月色"); }
-        Apply("night",15,false);
+        } catch(Exception) { App.Log("无法加载本地外观，已恢复本版本默认主题"); }
+        Apply(DefaultTheme,LightFocus,false);
     }
     void PlaceImage() {
         var image=Get<Image>("Artwork");
         var src=(BitmapSource)image.Source;
-        double width=selection=="night"?736:Math.Min(736,Math.Max(452,211.0*src.PixelWidth/src.PixelHeight));
+        double width=selection=="recall" ? 592 : (selection=="summer" || selection=="night") ? 736 :
+            Math.Min(736,Math.Max(452,211.0*src.PixelWidth/src.PixelHeight));
         double scale=Math.Max(width/src.PixelWidth,211.0/src.PixelHeight);
         image.Width=scale*src.PixelWidth;
         image.Height=scale*src.PixelHeight;
@@ -138,35 +157,44 @@ internal sealed partial class Dashboard {
     }
     internal void Apply(string choice,int focus,bool save) {
         bool mint=choice=="mint";
-        bool custom=!mint && choice!="night";
-        var source=custom?LocalImage(choice):moon;
+        bool isRecall=choice=="recall";
+        bool lightBlue=isRecall || choice=="summer";
+        bool custom=!mint && !lightBlue && choice!="night";
+        var source=custom?LocalImage(choice):isRecall?recall:lightBlue?summer:moon;
+        Window.Icon=Get<Image>(isRecall?"RecallAvatar":"SummerAvatar").Source;
+        Get<Image>("Logo").Source=Window.Icon;
         selection=choice;
         changing=true;
         Get<Slider>("Position").Value=focus;
         changing=false;
         foreach(var pair in Palette) {
             string[] colors=pair.Split(':');
-            var value=colors[mint?0:1];
-            // GradientStop.Color uses a Color, while the other resources are brushes.
-            string key="P"+colors[0];
-            var brush=Paint("#"+value);
-            if(colors[0]=="21C386" || colors[0]=="008862") Window.Resources[key]=brush.Color;
-            else Window.Resources[key]=brush;
+            Window.Resources["P"+colors[0]]=Paint("#"+colors[lightBlue?2:mint?0:1]);
         }
-        Window.Resources["Surface"]=Paint(mint?"#FFFFFF":"#14243D");
-        Window.Resources["Secondary"]=Paint(mint?"#FFFFFF":"#A823385A");
+        Window.Resources["Surface"]=Paint(mint || lightBlue?"#FFFFFF":"#14243D");
+        Window.Resources["Secondary"]=Paint(mint || lightBlue?"#FFFFFF":"#A823385A");
         Get<Canvas>("Night").Visibility=mint?Visibility.Collapsed:Visibility.Visible;
         Get<Canvas>("Mint").Visibility=mint?Visibility.Visible:Visibility.Collapsed;
+        Get<Canvas>("Night").Background=Paint(lightBlue?"#EAF1FF":"#0A1734");
+        Text("Summary").Margin=new Thickness(0,10,lightBlue?64:0,0);
+        Get<System.Windows.Shapes.Rectangle>("NightShade").Visibility=lightBlue?Visibility.Collapsed:Visibility.Visible;
         var art=Get<Image>("Artwork");
         art.Source=source;
-        art.OpacityMask=custom ? new LinearGradientBrush(Colors.Transparent,Colors.Black,
+        if(lightBlue) {
+            var fade=new LinearGradientBrush { StartPoint=new Point(0,isRecall?0.3:0), EndPoint=new Point(1,isRecall?0.56:0) };
+            fade.GradientStops.Add(new GradientStop(Colors.Transparent,isRecall?0.12:0.02));
+            fade.GradientStops.Add(new GradientStop(System.Windows.Media.Color.FromArgb((byte)(isRecall?18:100),0,0,0),isRecall?0.29:0.35));
+            fade.GradientStops.Add(new GradientStop(Colors.Black,isRecall?0.53:0.57));
+            art.OpacityMask=fade;
+        } else art.OpacityMask=custom ? new LinearGradientBrush(Colors.Transparent,Colors.Black,
             new Point(0,0),new Point(0.28,0)) : null;
         PlaceImage();
         Get<Grid>("PositionRow").Visibility=mint?Visibility.Hidden:Visibility.Visible;
-        Text("ThemeStatus").Text="当前使用  "+(mint?"薄荷绿":custom?Path.GetFileName(choice):"窗边月色");
-        foreach(string id in new[]{"ChooseNight","ChooseMint","ChooseFile"}) {
+        Text("ThemeStatus").Text="当前使用  "+(isRecall?"洛天依 · 再声 Recall":lightBlue?"海风来信":mint?"薄荷绿":custom?Path.GetFileName(choice):"窗边月色");
+        string active=isRecall?"ChooseRecall":lightBlue?"ChooseSummer":mint?"ChooseMint":custom?"ChooseFile":"ChooseNight";
+        foreach(string id in new[]{"ChooseSummer","ChooseRecall","ChooseNight","ChooseMint","ChooseFile"}) {
             var btn=Button(id);
-            bool selected=id==(mint?"ChooseMint":custom?"ChooseFile":"ChooseNight");
+            bool selected=id==active;
             btn.BorderBrush=Color(selected?"#008459":"#CDDFD9");
             btn.BorderThickness=new Thickness(selected?2:1);
         }
