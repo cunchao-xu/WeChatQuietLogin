@@ -1,0 +1,8 @@
+{
+  "autoLaunch": true,
+  "wechatPath": "",
+  "launchDelaySeconds": 25,
+  "timeoutSeconds": 300,
+  "maxClicks": 2,
+  "retrySeconds": 12
+}
