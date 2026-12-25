@@ -1,0 +1,14 @@
+*.exe
+*.zip
+*.log
+*.pdb
+*.user
+*.suo
+.vs/
+bin/
+obj/
+release/logs/
+release/templates/*
+!release/templates/example.png
+Thumbs.db
+Desktop.ini
