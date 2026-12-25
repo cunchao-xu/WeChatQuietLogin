@@ -1,6 +1,13 @@
 ﻿微信静默登录助手  |  WeChatQuietLogin
 =====================================
 
+最新免安装版下载（只需下载 WeChatQuietLogin.zip）
+https://github.com/cunchao-xu/WeChatQuietLogin/releases/latest/download/WeChatQuietLogin.zip
+发布记录与校验值
+https://github.com/cunchao-xu/WeChatQuietLogin/releases/latest
+
+本工具为非官方项目。请先阅读同目录的「免责声明.txt」。仅限已授权使用，扫码和手机确认仍需本人操作。
+
 快速查找（记事本按 Ctrl + F）
 一、首次使用    二、按钮和脚本    三、换肤     四、登录过程    五、日志与常见问题
 六、文件与迁移  七、配置参数      八、按钮样本 九、素材与许可
@@ -11,7 +18,7 @@
 请先在自己的电脑上按微信提示完成账号授权。助手只帮助点击登录按钮，无法代替扫码或手机确认。
 
   ① 解压    选 WeChatQuietLogin.zip，右键「全部解压」到自己可写的固定文件夹。
-            若文件名带 -source，那是给开发者的源码包，需要先编译。
+            请跳过 Source code、-source 和 -main 等源码压缩包，它们需要先编译。
   ② 打开    双击 WeChatQuietLogin.exe。无需先安装，也无需管理员权限。
   ③ 检测    打开微信，停留在「进入微信」或「登录」页。点助手里的「一键测试」。
             显示已找到按钮 → 可进行下一步。本次没有点击。
@@ -124,6 +131,7 @@
   WeChatQuietLogin.exe       主程序，桌面登录后和手动打开时使用同一个 EXE。
   01 至 04 的 .cmd 文件       可双击的快捷操作，放在 EXE 旁边。
   使用说明.txt                这份离线手册。
+  免责声明.txt                使用边界、账号风险、隐私保护与责任说明。
   LICENSE-WeChatAutoLogin.txt 原项目按钮样本的许可文本。
   config.json                可选的登录参数，没改过就保留默认值。
   appearance.local           个人主题和取景，换肤后自动创建。

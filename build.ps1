@@ -32,7 +32,7 @@ if ($Package) {
     $assets = Get-Item -LiteralPath @(
         'release\01-启用自启动.cmd','release\02-停用自启动.cmd',
         'release\03-只检测不点击.cmd','release\04-查看日志.cmd',
-        'release\使用说明.txt','release\LICENSE-WeChatAutoLogin.txt',
+        'release\使用说明.txt','release\免责声明.txt','release\LICENSE-WeChatAutoLogin.txt',
         'release\config.json','release\templates\example.png'
     )
     $sourceFiles = Get-Item -LiteralPath @(
