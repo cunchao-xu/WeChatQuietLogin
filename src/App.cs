@@ -8,7 +8,7 @@ using System.Reflection;
 using System.Threading;
 
 namespace QuietLogin {
-internal static class App {
+internal static partial class App {
 #if TEST
     static readonly string Name="QuietLoginTest-"+Guid.NewGuid().ToString("N");
     internal static readonly string RunPath=@"Software\"+Name;
@@ -55,8 +55,7 @@ internal static class App {
             }
             if(!enable) {
                 key.DeleteValue(Name,false);
-                try { using(var stop=EventWaitHandle.OpenExisting(@"Local\"+Name+".Stop")) stop.Set(); }
-                catch(WaitHandleCannotBeOpenedException) {}
+                StopTask();
                 Log("已移除辅助工具自启动");
                 return 0;
             }
@@ -81,18 +80,31 @@ internal static class App {
             return p;
         }
     }
-    static int DryRun() {
+    static int DryRun(bool panel) {
         bool exists;
         var ids=Client.Processes(out exists);
-        Log("只检测，不启动微信、不点击。可定位安装路径="+(Client.Installed(config.WechatPath)!=null)+" 进程存在="+exists+" 签名通过进程数="+ids.Count);
+        Log((Client.Installed(config.WechatPath)!=null?"已找到微信安装路径":"未定位微信安装路径")+
+            " · "+(exists?"微信正在运行":"微信未启动")+" · "+ids.Count+" 个进程通过签名验证");
         var wins=Desktop.Windows(ids);
         if(wins.Count==0) Log(!exists?"未发现微信进程":ids.Count==0?"无法验证微信进程路径或签名":"没有符合条件的窗口，请确认登录页未最小化");
+        int result=!exists?10:ids.Count==0?11:wins.Count==0?12:13;
+        bool main=wins.Exists(x=>x.Main && x.Visible);
+        int candidates=wins.FindAll(x=>!x.Main).Count;
         foreach(var w in wins) {
-            string method,details;
-            string state=w.Main ? "疑似主界面" : Locate(w,out method,out details).HasValue ? "找到登录按钮 "+method+" "+details : "未识别到登录按钮，"+details;
-            Log(state+" "+w.Size.Width+"x"+w.Size.Height+" 可见="+w.Visible);
+            string state="检测到主窗口特征";
+            if(!w.Main) {
+                string method,details;
+                Point? p=Locate(w,out method,out details);
+                state=p.HasValue ? "找到登录按钮 · "+method+" "+details+" 客户区坐标 ("+p.Value.X+", "+p.Value.Y+")" :
+                    "未识别到登录按钮，"+details;
+                if(p.HasValue) result=14;
+            }
+            Log(state+"  窗口 "+w.Size.Width+"×"+w.Size.Height+(w.Visible?"":"（隐藏）"));
         }
-        return 0;
+        if(main || (wins.Count>0 && candidates==0)) result=15;
+        else if(candidates>1) result=16;
+        if(result==16) Log("存在多个候选窗口，自动登录将暂停点击");
+        return panel ? result : 0;
     }
     internal sealed class Stable {
         IntPtr previous;
@@ -173,25 +185,36 @@ internal static class App {
         return 2;
     }
     internal static readonly string MutexName=@"Local\"+Name+".Instance";
-    [MTAThread]
+    [STAThread]
     public static int Main(string[] args) {
+        if(args.Length==0 || args[0]=="--panel") return Dashboard.Show();
+        if(args[0]=="--uninstall") return Dashboard.ConfirmUninstall(null);
+        // UI Automation runs on an MTA thread, isolated from the control panel.
+        int code=1;
+        var worker=new Thread(delegate() { code=Worker(args[0]); });
+        worker.SetApartmentState(ApartmentState.MTA);
+        worker.Start(); worker.Join();
+        return code;
+    }
+    internal static int Worker(string option) {
         try {
-            string option=args.Length==0 ? "--startup" : args[0];
+            bool test=option=="--dry-run" || option=="--test-ui";
             if(option=="--disable") return Setup(false);
-            if(option!="--startup" && option!="--dry-run" && option!="--enable") return 4;
-            if(!Log("启动 "+option)) return 6;
+            if(option!="--startup" && option!="--manual" && !test && option!="--enable") return 4;
+            if(!Log(test?"开始安全测试，不启动微信、不执行点击":option=="--enable"?"检查自启动设置":option=="--manual"?"开始手动登录任务":"开始静默登录任务")) return 6;
             try { config=Settings.Load(Home); }
             catch(InvalidDataException ex) { Log("config.json 配置错误，已停止。"+ex.Message); return 7; }
             if(option=="--enable") return Setup(true);
             bool first;
             using(var singleton=new Mutex(false,MutexName,out first)) {
-                if(!first) { Log("已有实例在运行，跳过本次操作"); return option=="--dry-run"?8:0; }
+                if(!first) { Log("已有实例在运行，跳过本次操作"); return option=="--startup"?0:8; }
                 using(var stop=new EventWaitHandle(false,EventResetMode.ManualReset,@"Local\"+Name+".Stop"))
                 using(var deadline=new Timer(delegate(object state) { Log("达到硬超时，退出"); Environment.Exit(2); },
-                    null,option=="--dry-run"?30000:(config.Timeout+15)*1000,Timeout.Infinite)) {
+                    null,test?30000:(config.Timeout+15)*1000,Timeout.Infinite)) {
                     Desktop.SetDpi();
                     Vision.LoadTemplate(Path.Combine(Home,"templates","login.png"));
-                    return option=="--dry-run" ? DryRun() : Run(stop,config.Timeout);
+                    int rc=test ? DryRun(option=="--test-ui") : Run(stop,config.Timeout);
+                    return stop.WaitOne(0) && option=="--manual" ? 9 : rc;
                 }
             }
         } catch(Exception e) { Log("异常退出 "+e.GetType().Name); return 1; }

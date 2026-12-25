@@ -145,6 +145,81 @@ internal static class Tests {
 
         }
     }
+    static void PanelTest() {
+        try {
+            var ui=new Dashboard();
+            var root=ui.Get<System.Windows.Controls.Grid>("Root");
+            var button=new Func<string,System.Windows.Controls.Button>(name=>ui.Get<System.Windows.Controls.Button>(name));
+            Action<string> click=name=>button(name).RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+            Check(button("Test").IsEnabled && button("Login").IsEnabled,"panel actions");
+            Check(App.StartupState()==App.State.Off && App.InstallState()==App.State.Off,"portable state");
+            App.Install();
+            Check(App.InstallState()==App.State.On && File.Exists(App.Shortcut),"shortcut and uninstall entry");
+            Check(App.StartupState()==App.State.Off,"install does not enable auto start");
+            click("Boot");
+            Check(App.StartupState()==App.State.On,"switch on");
+            click("Boot");
+            Check(App.StartupState()==App.State.Off && App.InstallState()==App.State.On,"switch off independently");
+            click("Boot");
+            App.Uninstall();
+            Check(!File.Exists(App.Shortcut) && App.InstallState()==App.State.Off && App.StartupState()==App.State.Off,"uninstall");
+            Check(File.Exists(App.LogPath) && File.Exists(App.Installed),"preserve data");
+            ui=new Dashboard();
+            click("Logs");
+            Check(ui.Get<System.Windows.Controls.TextBox>("LogText").Text.Contains("已卸载"),"log display");
+            click("History");
+            Check(ui.Get<System.Windows.Controls.TextBox>("LogText").Text.StartsWith("B"),"backup log");
+            click("Back");
+            Check(ui.Get<System.Windows.Controls.Border>("Full").Visibility==System.Windows.Visibility.Collapsed,"return");
+            File.WriteAllText(App.LogPath,"");
+            App.Log("启动安全测试，不操作微信");
+            App.Log("已验证微信进程签名");
+            App.Log("找到候选窗口  442 × 581");
+            App.Log("找到登录按钮 · 内置样本，文字相似度 0.886");
+            App.Log("测试完成，本次未点击");
+            ui=new Dashboard();
+            root=ui.Get<System.Windows.Controls.Grid>("Root");
+            root.Measure(new System.Windows.Size(810,682));
+            root.Arrange(new System.Windows.Rect(0,0,810,682));
+            root.UpdateLayout();
+            Check(root.ActualHeight==682 && button("Test").ActualWidth>=130,"panel layout");
+            var bmp=new System.Windows.Media.Imaging.RenderTargetBitmap(1215,1023,144,144,System.Windows.Media.PixelFormats.Pbgra32);
+            bmp.Render(root);
+            var encoder=new System.Windows.Media.Imaging.PngBitmapEncoder();
+            encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
+            using(var stream=File.Create(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"PanelPreview.png"))) encoder.Save(stream);
+            click("Themes");
+            Check(ui.Get<System.Windows.Controls.Border>("ThemePane").Visibility==System.Windows.Visibility.Visible,"appearance panel");
+            root.UpdateLayout();
+            var theme=new System.Windows.Media.Imaging.RenderTargetBitmap(1215,1023,144,144,System.Windows.Media.PixelFormats.Pbgra32);
+            theme.Render(root);
+            var themeEncoder=new System.Windows.Media.Imaging.PngBitmapEncoder();
+            themeEncoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(theme));
+            using(var stream=File.Create(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"ThemePreview.png"))) themeEncoder.Save(stream);
+            click("ChooseMint");
+            Check(ui.Get<System.Windows.Controls.Canvas>("Mint").Visibility==System.Windows.Visibility.Visible,"mint theme");
+            ui=new Dashboard();
+            Check(ui.Get<System.Windows.Controls.Canvas>("Night").Visibility==System.Windows.Visibility.Collapsed,"persist theme");
+            click("ChooseNight");
+            Check(ui.Get<System.Windows.Controls.Canvas>("Night").Visibility==System.Windows.Visibility.Visible,"restore night theme");
+            string custom=Path.Combine(App.Home,"wallpaper.png");
+            using(var stream=typeof(Tests).Assembly.GetManifestResourceStream("Night.png"))
+            using(var file=File.Create(custom)) stream.CopyTo(file);
+            ui.Apply(custom,30,true);
+            ui.Get<System.Windows.Controls.Slider>("Position").Value=60;
+            ui=new Dashboard();
+            Check(ui.Get<System.Windows.Controls.TextBlock>("ThemeStatus").Text.Contains("wallpaper.png") &&
+                ui.Get<System.Windows.Controls.Slider>("Position").Value==60,"remember custom image and framing");
+            File.Delete(custom);
+            ui=new Dashboard();
+            Check(ui.Get<System.Windows.Controls.TextBlock>("ThemeStatus").Text.Contains("窗边月色"),"missing image fallback");
+            File.Delete(Path.Combine(App.Home,"appearance.local"));
+        } finally {
+            Microsoft.Win32.Registry.CurrentUser.DeleteSubKey(App.Registration,false);
+            Microsoft.Win32.Registry.CurrentUser.DeleteSubKey(App.RunPath,false);
+            if(File.Exists(App.Shortcut)) File.Delete(App.Shortcut);
+        }
+    }
     static void FlowTest() {
         using(var f=new Mock())
         using(var stop=new EventWaitHandle(false,EventResetMode.ManualReset)) {
@@ -195,6 +270,7 @@ internal static class Tests {
         MockTest();
         SetupTest();
         FlowTest();
+        PanelTest();
         bool first;
         using(var m=new Mutex(false,App.MutexName,out first)) {
             Check(first && App.Main(new[]{"--dry-run"})==8,"single instance");

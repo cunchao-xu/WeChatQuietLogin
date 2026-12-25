@@ -12,3 +12,6 @@ release/templates/*
 !release/templates/example.png
 Thumbs.db
 Desktop.ini
+tests/PanelPreview.png
+tests/ThemePreview.png
+release/appearance.local
