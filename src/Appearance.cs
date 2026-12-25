@@ -8,62 +8,57 @@ using System.Windows.Media.Imaging;
 namespace QuietLogin {
 internal sealed partial class Dashboard {
     static readonly string ThemeFile=Path.Combine(App.Home,"appearance.local");
-    // Summer and Recall share the light blue palette.
+    enum Tone { Mint, Night, Blue, Lavender }
     static readonly string[] Palette={
-        "224139:CEE1FF:233559",
-        "396258:D7F3FF:304C82",
-        "415957:ADC2DC:46587B",
-        "637973:A3BAD6:667699",
-        "758982:97B1CE:7184A6",
-        "11004030:22A0CCFF:155C7CDD",
-        "192E2C:EAF3FF:172B53",
-        "338A70:8ACFFF:587DDC",
-        "E0E9E6:2B415E:DCE5F7",
-        "C7E4D9:668BBD:B8CAF1",
-        "11694A:F1F7FF:294FAD",
-        "F5F8F7:0C172B:F3F6FF",
-        "D8E4E0:2C4362:D6E1F6",
-        "526C65:B4CAE4:556992",
-        "D3DFDB:354965:D1DBF1",
-        "3D514D:BFD5F1:43577D",
-        "0F4135:FFFFFF:172D62",
-        "CCFFFFFF:80203453:E6FFFFFF",
-        "41685E:D4E5FA:3E5584",
-        "009C68:0869CC:3B5DCD",
-        "10664B:E5F1FF:3256B4",
-        "E4F8EF:163D47:E9EFFF",
-        "00986A:62E4C3:4968CE",
-        "EAF2FF:213960:E0F6FF",
-        "427CDA:92BBFF:1584BC",
-        "20654E:D7E9FF:3153AC",
-        "FAFDFC:223B5B:F8FAFF",
-        "CDDFD9:3B5877:C9D7F4",
-        "13966B:74CFE7:4568CC",
-        "008459:78CBFF:355CCF",
-        "EEF2F1:2B405A:E9EEFB",
-        "EBF7F1:253F5C:EBF0FF",
-        "087955:80CFFF:375FC0",
-        "607C72:9AB9DA:5F7098",
-        "F3F8F6:0D1B31:F2F6FF",
-        "C7D4D1:4D637E:C4D0E8",
-        "37534B:D3E2F5:334B74",
-        "506B62:ADC9E4:50668D",
-        "758B84:98B2CC:60749F",
-        "42B791:5DDAB6:5C8AE2",
-        "00A36A:04A884:446CDC",
-        "869A96:A3B5CC:8D9FBB",
-        "00AF73:58E5AC:13B894",
-        "ECA243:FFBE73:DC8D37",
-        "1A1EAD75:345F98D6:40457CD1"
+        "224139:CEE1FF:233559:372D56",
+        "396258:D7F3FF:304C82:514576",
+        "415957:ADC2DC:46587B:52496E",
+        "637973:A3BAD6:667699:6B6384",
+        "758982:97B1CE:7184A6:7B7099",
+        "11004030:22A0CCFF:155C7CDD:15694BC6",
+        "192E2C:EAF3FF:172B53:2D234C",
+        "338A70:8ACFFF:587DDC:8466DA",
+        "E0E9E6:2B415E:DCE5F7:E5DFF5",
+        "C7E4D9:668BBD:B8CAF1:CFC0F0",
+        "11694A:F1F7FF:294FAD:5938A7",
+        "F5F8F7:0C172B:F3F6FF:F7F5FF",
+        "D8E4E0:2C4362:D6E1F6:E4DEF5",
+        "526C65:B4CAE4:556992:655885",
+        "D3DFDB:354965:D1DBF1:DFD8F0",
+        "3D514D:BFD5F1:43577D:514674",
+        "0F4135:FFFFFF:172D62:33205F",
+        "CCFFFFFF:80203453:E6FFFFFF:E6FFFFFF",
+        "41685E:D4E5FA:3E5584:554379",
+        "009C68:0869CC:3B5DCD:7044C9",
+        "10664B:E5F1FF:3256B4:5935AC",
+        "E4F8EF:163D47:E9EFFF:F1EBFF",
+        "00986A:62E4C3:4968CE:774ACA",
+        "EAF2FF:213960:E0F6FF:EBF2FF",
+        "427CDA:92BBFF:1584BC:5177CD",
+        "20654E:D7E9FF:3153AC:5C3AAA",
+        "FAFDFC:223B5B:F8FAFF:FBF9FF",
+        "CDDFD9:3B5877:C9D7F4:D9CFF2",
+        "13966B:74CFE7:4568CC:7553CA",
+        "008459:78CBFF:355CCF:6D46C6",
+        "EEF2F1:2B405A:E9EEFB:F0ECFA",
+        "EBF7F1:253F5C:EBF0FF:F1ECFF",
+        "087955:80CFFF:375FC0:623CB2",
+        "607C72:9AB9DA:5F7098:73658F",
+        "F3F8F6:0D1B31:F2F6FF:F7F4FF",
+        "C7D4D1:4D637E:C4D0E8:CFC6E6",
+        "37534B:D3E2F5:334B74:483A6B",
+        "506B62:ADC9E4:50668D:625582",
+        "758B84:98B2CC:60749F:74658D",
+        "42B791:5DDAB6:5C8AE2:A38AE4",
+        "00A36A:04A884:446CDC:8054DD",
+        "869A96:A3B5CC:8D9FBB:998FB3",
+        "00AF73:58E5AC:13B894:12A685",
+        "ECA243:FFBE73:DC8D37:DC8835",
+        "1A1EAD75:345F98D6:40457CD1:408B62DE"
     };
     string selection;
-    BitmapImage moon,summer,recall;
-    const int LightFocus=3;
-#if TIANYI
-    const string DefaultTheme="recall";
-#else
-    const string DefaultTheme="summer";
-#endif
+    BitmapImage moon,summer,recall,dragon;
+    const int LightFocus=3, DragonFocus=0;
     bool changing;
 
     static SolidColorBrush Paint(string hex) {
@@ -100,16 +95,17 @@ internal sealed partial class Dashboard {
             return frames[frames.Count-1];
         }
     }
+    static BitmapImage Banner(string resource) {
+        using(var stream=typeof(Dashboard).Assembly.GetManifestResourceStream(resource))
+            return Decode(stream);
+    }
     void InitTheme() {
-        using(var stream=typeof(Dashboard).Assembly.GetManifestResourceStream("Night.png"))
-            moon=Decode(stream);
-        using(var stream=typeof(Dashboard).Assembly.GetManifestResourceStream("Summer.png"))
-            summer=Decode(stream);
-        using(var stream=typeof(Dashboard).Assembly.GetManifestResourceStream("Recall.jpg"))
-            recall=Decode(stream);
+        moon=Banner("Night.png");
+        Get<Image>("DragonAvatar").Source=Avatar("Dragon.ico");
         Get<Image>("SummerAvatar").Source=Avatar("Logo.ico");
         Get<Image>("RecallAvatar").Source=Avatar("Recall.ico");
         Get<ImageBrush>("Thumb").ImageSource=moon;
+        Bind("ChooseDragon",()=>Apply("dragon",DragonFocus,true));
         Bind("ChooseSummer",()=>Apply("summer",LightFocus,true));
         Bind("ChooseRecall",()=>Apply("recall",LightFocus,true));
         Bind("Themes",delegate {
@@ -140,13 +136,13 @@ internal sealed partial class Dashboard {
                     return;
                 }
             }
-        } catch(Exception) { App.Log("无法加载本地外观，已恢复本版本默认主题"); }
-        Apply(DefaultTheme,LightFocus,false);
+        } catch(Exception) { App.Log("无法加载本地外观，已恢复默认主题「GPT 龙娘」"); }
+        Apply("dragon",DragonFocus,false);
     }
     void PlaceImage() {
         var image=Get<Image>("Artwork");
         var src=(BitmapSource)image.Source;
-        double width=selection=="recall" ? 592 : (selection=="summer" || selection=="night") ? 736 :
+        double width=selection=="recall" ? 592 : (selection=="summer" || selection=="night" || selection=="dragon") ? 736 :
             Math.Min(736,Math.Max(452,211.0*src.PixelWidth/src.PixelHeight));
         double scale=Math.Max(width/src.PixelWidth,211.0/src.PixelHeight);
         image.Width=scale*src.PixelWidth;
@@ -156,12 +152,36 @@ internal sealed partial class Dashboard {
         Canvas.SetTop(image,Math.Min(0,211-image.Height)*fraction);
     }
     internal void Apply(string choice,int focus,bool save) {
-        bool mint=choice=="mint";
-        bool isRecall=choice=="recall";
-        bool lightBlue=isRecall || choice=="summer";
-        bool custom=!mint && !lightBlue && choice!="night";
-        var source=custom?LocalImage(choice):isRecall?recall:lightBlue?summer:moon;
-        Window.Icon=Get<Image>(isRecall?"RecallAvatar":"SummerAvatar").Source;
+        string active,name,avatar="SummerAvatar";
+        Tone tone;
+        BitmapImage source=moon;
+        switch(choice) {
+            case "dragon":
+                active="ChooseDragon"; name="GPT 龙娘"; avatar="DragonAvatar"; tone=Tone.Lavender;
+                source=dragon ?? (dragon=Banner("Dragon.png"));
+                break;
+            case "recall":
+                active="ChooseRecall"; name="洛天依·再生"; avatar="RecallAvatar"; tone=Tone.Blue;
+                source=recall ?? (recall=Banner("Recall.jpg"));
+                break;
+            case "summer":
+                active="ChooseSummer"; name="海风来信"; tone=Tone.Blue;
+                source=summer ?? (summer=Banner("Summer.png"));
+                break;
+            case "mint":
+                active="ChooseMint"; name="薄荷绿"; tone=Tone.Mint;
+                break;
+            case "night":
+                active="ChooseNight"; name="窗边月色"; tone=Tone.Night;
+                break;
+            default:
+                active="ChooseFile"; name=Path.GetFileName(choice); tone=Tone.Night;
+                source=LocalImage(choice);
+                break;
+        }
+        bool mint=tone==Tone.Mint, light=tone==Tone.Blue || tone==Tone.Lavender;
+        bool isRecall=choice=="recall", custom=active=="ChooseFile";
+        Window.Icon=Get<Image>(avatar).Source;
         Get<Image>("Logo").Source=Window.Icon;
         selection=choice;
         changing=true;
@@ -169,18 +189,18 @@ internal sealed partial class Dashboard {
         changing=false;
         foreach(var pair in Palette) {
             string[] colors=pair.Split(':');
-            Window.Resources["P"+colors[0]]=Paint("#"+colors[lightBlue?2:mint?0:1]);
+            Window.Resources["P"+colors[0]]=Paint("#"+colors[(int)tone]);
         }
-        Window.Resources["Surface"]=Paint(mint || lightBlue?"#FFFFFF":"#14243D");
-        Window.Resources["Secondary"]=Paint(mint || lightBlue?"#FFFFFF":"#A823385A");
+        Window.Resources["Surface"]=Paint(mint || light?"#FFFFFF":"#14243D");
+        Window.Resources["Secondary"]=Paint(mint || light?"#FFFFFF":"#A823385A");
         Get<Canvas>("Night").Visibility=mint?Visibility.Collapsed:Visibility.Visible;
         Get<Canvas>("Mint").Visibility=mint?Visibility.Visible:Visibility.Collapsed;
-        Get<Canvas>("Night").Background=Paint(lightBlue?"#EAF1FF":"#0A1734");
-        Text("Summary").Margin=new Thickness(0,10,lightBlue?64:0,0);
-        Get<System.Windows.Shapes.Rectangle>("NightShade").Visibility=lightBlue?Visibility.Collapsed:Visibility.Visible;
+        Get<Canvas>("Night").Background=Paint(tone==Tone.Lavender?"#F3EDFF":light?"#EAF1FF":"#0A1734");
+        Text("Summary").Margin=new Thickness(0,10,light?64:0,0);
+        Get<System.Windows.Shapes.Rectangle>("NightShade").Visibility=light?Visibility.Collapsed:Visibility.Visible;
         var art=Get<Image>("Artwork");
         art.Source=source;
-        if(lightBlue) {
+        if(light) {
             var fade=new LinearGradientBrush { StartPoint=new Point(0,isRecall?0.3:0), EndPoint=new Point(1,isRecall?0.56:0) };
             fade.GradientStops.Add(new GradientStop(Colors.Transparent,isRecall?0.12:0.02));
             fade.GradientStops.Add(new GradientStop(System.Windows.Media.Color.FromArgb((byte)(isRecall?18:100),0,0,0),isRecall?0.29:0.35));
@@ -190,9 +210,8 @@ internal sealed partial class Dashboard {
             new Point(0,0),new Point(0.28,0)) : null;
         PlaceImage();
         Get<Grid>("PositionRow").Visibility=mint?Visibility.Hidden:Visibility.Visible;
-        Text("ThemeStatus").Text="当前使用  "+(isRecall?"洛天依 · 再声 Recall":lightBlue?"海风来信":mint?"薄荷绿":custom?Path.GetFileName(choice):"窗边月色");
-        string active=isRecall?"ChooseRecall":lightBlue?"ChooseSummer":mint?"ChooseMint":custom?"ChooseFile":"ChooseNight";
-        foreach(string id in new[]{"ChooseSummer","ChooseRecall","ChooseNight","ChooseMint","ChooseFile"}) {
+        Text("ThemeStatus").Text="当前使用  "+name;
+        foreach(string id in new[]{"ChooseDragon","ChooseSummer","ChooseRecall","ChooseNight","ChooseMint","ChooseFile"}) {
             var btn=Button(id);
             bool selected=id==active;
             btn.BorderBrush=Color(selected?"#008459":"#CDDFD9");

@@ -15,3 +15,5 @@ Desktop.ini
 tests/PanelPreview.png
 tests/ThemePreview.png
 release/appearance.local
+packages/
+design/local/

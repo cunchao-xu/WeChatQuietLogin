@@ -180,17 +180,23 @@
         <Button Name="Done" HorizontalAlignment="Right" Foreground="{DynamicResource P087955}" Background="{DynamicResource PEBF7F1}" Padding="20,7">完成</Button>
        </Grid>
        <TextBlock Margin="0,7,0,19" FontSize="13" Foreground="{DynamicResource P637973}">选择后自动保存。更换外观不会改变微信的登录设置。</TextBlock>
-       <UniformGrid Columns="5" Height="97" Margin="-4,0">
+       <UniformGrid Columns="6" Height="97" Margin="-4,0">
+        <Button Name="ChooseDragon" Margin="4,0" BorderBrush="{DynamicResource PCDDFD9}" Background="{DynamicResource PFAFDFC}" Padding="4">
+         <StackPanel>
+          <Image Name="DragonAvatar" Width="48" Height="48" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <TextBlock Margin="0,6,0,0" HorizontalAlignment="Center" FontWeight="Bold">GPT 龙娘</TextBlock>
+         </StackPanel>
+        </Button>
         <Button Name="ChooseSummer" Margin="4,0" BorderBrush="{DynamicResource PCDDFD9}" Background="{DynamicResource PFAFDFC}" Padding="4">
          <StackPanel>
           <Image Name="SummerAvatar" Width="48" Height="48" RenderOptions.BitmapScalingMode="HighQuality"/>
           <TextBlock Margin="0,6,0,0" HorizontalAlignment="Center" FontWeight="Bold">海风来信</TextBlock>
          </StackPanel>
         </Button>
-        <Button Name="ChooseRecall" Margin="4,0" BorderBrush="{DynamicResource PCDDFD9}" Background="{DynamicResource PFAFDFC}" Padding="4" ToolTip="洛天依 · 再声 Recall">
+        <Button Name="ChooseRecall" Margin="4,0" BorderBrush="{DynamicResource PCDDFD9}" Background="{DynamicResource PFAFDFC}" Padding="4" ToolTip="洛天依·再生">
          <StackPanel>
           <Image Name="RecallAvatar" Width="48" Height="48" RenderOptions.BitmapScalingMode="HighQuality"/>
-          <TextBlock Margin="0,6,0,0" HorizontalAlignment="Center" FontWeight="Bold">洛天依 · 再声</TextBlock>
+          <TextBlock Margin="0,6,0,0" HorizontalAlignment="Center" FontWeight="Bold">洛天依·再生</TextBlock>
          </StackPanel>
         </Button>
         <Button Name="ChooseNight" Margin="4,0" BorderBrush="{DynamicResource PCDDFD9}" Background="{DynamicResource PFAFDFC}" Padding="6">
@@ -244,7 +250,7 @@
          </Slider.Template>
         </Slider>
        </Grid>
-       <TextBlock Margin="0,16,0,0" FontSize="12" Foreground="{DynamicResource P637973}">本地图片只记录文件位置，动图只显示首帧。原文件移走后恢复本版本默认主题。</TextBlock>
+       <TextBlock Margin="0,16,0,0" FontSize="12" Foreground="{DynamicResource P637973}">本地图片只记录文件位置，动图只显示首帧。原图移走后恢复默认主题「GPT 龙娘」。</TextBlock>
       </StackPanel>
      </Border>
      <Border Name="Full" Grid.RowSpan="5" Style="{StaticResource Card}" Visibility="Collapsed" Padding="20">

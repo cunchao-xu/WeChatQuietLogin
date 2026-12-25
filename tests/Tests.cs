@@ -152,16 +152,10 @@ internal static class Tests {
             var button=new Func<string,System.Windows.Controls.Button>(name=>ui.Get<System.Windows.Controls.Button>(name));
             Action<string> click=name=>button(name).RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
             Check(button("Test").IsEnabled && button("Login").IsEnabled,"panel actions");
-#if TIANYI
-            const string defaultName="洛天依";
-            const string defaultAvatar="RecallAvatar";
-#else
-            const string defaultName="海风来信";
-            const string defaultAvatar="SummerAvatar";
-#endif
-            Check(ui.Get<System.Windows.Controls.TextBlock>("ThemeStatus").Text.Contains(defaultName),"edition default");
+            const string defaultName="GPT 龙娘";
+            Check(ui.Get<System.Windows.Controls.TextBlock>("ThemeStatus").Text.Contains(defaultName),"default theme is GPT dragon");
             Check(ui.Window.Icon!=null && ui.Window.Icon==ui.Get<System.Windows.Controls.Image>("Logo").Source,"app and panel share avatar");
-            Check(ui.Get<System.Windows.Controls.Image>(defaultAvatar).Source==ui.Window.Icon,"skin preview avatar");
+            Check(ui.Get<System.Windows.Controls.Image>("DragonAvatar").Source==ui.Window.Icon,"skin preview avatar");
             Check(App.StartupState()==App.State.Off && App.InstallState()==App.State.Off,"portable state");
             App.Install();
             Check(App.InstallState()==App.State.On && File.Exists(App.Shortcut),"shortcut and uninstall entry");
@@ -207,18 +201,31 @@ internal static class Tests {
             themeEncoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(theme));
             using(var stream=File.Create(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"ThemePreview.png"))) themeEncoder.Save(stream);
             click("ChooseSummer");
+            Check(ui.Get<System.Windows.Controls.Image>("SummerAvatar").Source==ui.Window.Icon,"Summer avatar");
             var summerIcon=ui.Window.Icon;
             var summerArt=ui.Get<System.Windows.Controls.Image>("Artwork").Source;
+            click("ChooseDragon");
+            var dragonArt=ui.Get<System.Windows.Controls.Image>("Artwork").Source;
+            Check(dragonArt!=null && dragonArt!=summerArt,"Dragon banner");
+            Check(ui.Window.Icon!=summerIcon && ui.Get<System.Windows.Controls.Image>("DragonAvatar").Source==ui.Window.Icon,"Dragon avatar");
+            Check(ui.Get<System.Windows.Controls.Image>("Logo").Source==ui.Window.Icon,"Dragon panel icon");
             click("ChooseRecall");
             Check(ui.Window.Icon!=summerIcon && ui.Get<System.Windows.Controls.Image>("RecallAvatar").Source==ui.Window.Icon,"Recall avatar");
             Check(ui.Get<System.Windows.Controls.Image>("Artwork").Source!=summerArt,"Recall banner");
             Check(ui.Get<System.Windows.Controls.Image>("Logo").Source==ui.Window.Icon,"Recall panel icon");
+            Check(ui.Get<System.Windows.Controls.Image>("Artwork").Source!=dragonArt,"distinct Dragon and Recall banners");
+            click("ChooseDragon");
+            ui.Get<System.Windows.Controls.Slider>("Position").Value=23;
+            ui=new Dashboard();
+            Check(ui.Get<System.Windows.Controls.TextBlock>("ThemeStatus").Text.Contains("GPT 龙娘") &&
+                ui.Get<System.Windows.Controls.Slider>("Position").Value==23,"persist Dragon theme and framing");
+            click("ChooseRecall");
             ui.Get<System.Windows.Controls.Slider>("Position").Value=37;
             ui=new Dashboard();
-            Check(ui.Get<System.Windows.Controls.TextBlock>("ThemeStatus").Text.Contains("洛天依") &&
+            Check(ui.Get<System.Windows.Controls.TextBlock>("ThemeStatus").Text.Contains("洛天依·再生") &&
                 ui.Get<System.Windows.Controls.Slider>("Position").Value==37,"persist Recall theme and framing");
             click("ChooseMint");
-            Check(ui.Get<System.Windows.Controls.Image>("SummerAvatar").Source==ui.Window.Icon,"restore standard avatar");
+            Check(ui.Get<System.Windows.Controls.Image>("SummerAvatar").Source==ui.Window.Icon,"mint avatar");
             Check(ui.Get<System.Windows.Controls.Canvas>("Mint").Visibility==System.Windows.Visibility.Visible,"mint theme");
             ui=new Dashboard();
             Check(ui.Get<System.Windows.Controls.Canvas>("Night").Visibility==System.Windows.Visibility.Collapsed,"persist theme");
@@ -239,7 +246,16 @@ internal static class Tests {
             File.Delete(custom);
             ui=new Dashboard();
             Check(ui.Get<System.Windows.Controls.TextBlock>("ThemeStatus").Text.Contains(defaultName),"missing image fallback");
-            File.Delete(Path.Combine(App.Home,"appearance.local"));
+            Check(ui.Get<System.Windows.Controls.Image>("DragonAvatar").Source==ui.Window.Icon,"missing image restores dragon icon");
+            string themePath=Path.Combine(App.Home,"appearance.local");
+            File.WriteAllLines(themePath,new[]{"recall","37"});
+            ui=new Dashboard();
+            Check(ui.Get<System.Windows.Controls.Image>("RecallAvatar").Source==ui.Window.Icon &&
+                ui.Get<System.Windows.Controls.Slider>("Position").Value==37,"existing Recall preference");
+            File.Delete(themePath);
+            ui=new Dashboard();
+            Check(ui.Get<System.Windows.Controls.TextBlock>("ThemeStatus").Text.Contains(defaultName) &&
+                ui.Get<System.Windows.Controls.Slider>("Position").Value==0,"reset to GPT dragon");
         } finally {
             Microsoft.Win32.Registry.CurrentUser.DeleteSubKey(App.Registration,false);
             Microsoft.Win32.Registry.CurrentUser.DeleteSubKey(App.RunPath,false);
